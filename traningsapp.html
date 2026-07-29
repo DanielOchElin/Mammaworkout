@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dagens träning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;600;700;800&display=swap');
+
+  :root{
+    --bg:#F4F7F2;
+    --card:#FFFFFF;
+    --ink:#26312C;
+    --ink-soft:#5B6B62;
+    --pine:#3F6B62;
+    --pine-dark:#2C4C45;
+    --coral:#E8825F;
+    --coral-soft:#FBE7DD;
+    --line:#E1E8E1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Figtree', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:560px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+  }
+  .top{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .day-badge{
+    flex:0 0 auto;
+    width:64px;height:64px;
+    border-radius:50%;
+    background:var(--pine);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:600;
+  }
+  .top h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:30px;
+    margin:0 0 2px;
+    line-height:1.1;
+  }
+  .top p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:15px;
+  }
+
+  .rest-card{
+    background:var(--card);
+    border-radius:20px;
+    padding:36px 24px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(43,76,69,0.06);
+  }
+  .rest-card .emoji{font-size:44px;display:block;margin-bottom:10px;}
+  .rest-card h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:0 0 6px;}
+  .rest-card p{color:var(--ink-soft);margin:0;font-size:16px;line-height:1.5;}
+
+  .card{
+    background:var(--card);
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(43,76,69,0.06);
+    transition:background 0.25s ease;
+  }
+  .card.done{
+    background:var(--coral-soft);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:16px;
+  }
+  .card-emoji{
+    font-size:32px;
+    flex:0 0 auto;
+    width:52px;height:52px;
+    background:var(--bg);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card-title{
+    font-size:20px;
+    font-weight:700;
+    line-height:1.25;
+  }
+  .last-time{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .check{
+    margin-left:auto;
+    font-size:26px;
+    opacity:0;
+    transition:opacity 0.25s ease;
+  }
+  .card.done .check{opacity:1;}
+
+  .field-row{
+    display:flex;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .stepper{
+    flex:1;
+    background:var(--bg);
+    border-radius:14px;
+    padding:10px 12px;
+  }
+  .stepper label{
+    display:block;
+    font-size:13px;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .stepper-controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .stepper button{
+    width:40px;height:40px;
+    border-radius:10px;
+    border:none;
+    background:var(--pine);
+    color:white;
+    font-size:20px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .stepper button:active{background:var(--pine-dark);}
+  .stepper .val{
+    font-size:22px;
+    font-weight:700;
+    min-width:60px;
+    text-align:center;
+  }
+  textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+    font-family:inherit;
+    font-size:16px;
+    color:var(--ink);
+    resize:none;
+    min-height:44px;
+    margin-bottom:14px;
+  }
+  textarea:focus, button:focus{
+    outline:3px solid var(--pine);
+    outline-offset:2px;
+  }
+  .save-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:var(--pine);
+    color:white;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .save-btn:active{background:var(--pine-dark);}
+  .card.done .save-btn{background:var(--coral);}
+  .card.done .save-btn:active{background:#d06a48;}
+
+  .week-toggle{
+    text-align:center;
+    margin:24px 0 8px;
+  }
+  .week-toggle button{
+    background:none;
+    border:none;
+    color:var(--pine);
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    text-decoration:underline;
+    font-family:inherit;
+  }
+  .week-list{
+    display:none;
+    background:var(--card);
+    border-radius:16px;
+    padding:16px 20px;
+    margin-top:10px;
+    font-size:15px;
+    color:var(--ink-soft);
+  }
+  .week-list.open{display:block;}
+  .week-list div{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .week-list div:last-child{border-bottom:none;}
+  .week-list .wd{color:var(--ink);font-weight:700;}
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .check{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+const WEEKDAY_LETTERS = ['S','M','T','O','T','F','L'];
+const WEEKDAY_NAMES = ['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+
+const SCHEDULE = {
+  1: { title:'Ben', exercises:[
+        {id:'knaboj', name:'Knäböj (lätt/stödjande)', emoji:'🪑', type:'strength'},
+        {id:'uppresning', name:'Uppresningar från stol', emoji:'🪑', type:'strength'},
+        {id:'vadpress', name:'Vadpress', emoji:'🦶', type:'strength'},
+      ]},
+  2: { title:'Cardio – rodd', exercises:[
+        {id:'rodd', name:'Roddmaskin, lugnt tempo', emoji:'🚣', type:'cardio'},
+      ]},
+  3: { title:'Bröst, rygg, mage', exercises:[
+        {id:'hantelpress', name:'Hantelpress', emoji:'🏋️', type:'strength'},
+        {id:'sittanderodd', name:'Sittande rodd med band', emoji:'🪢', type:'strength'},
+        {id:'fagelhund', name:'Fågelhund', emoji:'🐦', type:'strength'},
+      ]},
+  4: { title:'Cardio – cykel', exercises:[
+        {id:'cykel', name:'Motionscykel, lugnt tempo', emoji:'🚴', type:'cardio'},
+      ]},
+  5: { title:'Armar, axlar', exercises:[
+        {id:'axelpress', name:'Axelpress (lätt)', emoji:'🙆', type:'strength'},
+        {id:'bicepscurl', name:'Bicep curls', emoji:'💪', type:'strength'},
+        {id:'tricepsext', name:'Tricep extensions', emoji:'🦾', type:'strength'},
+      ]},
+  6: { rest:true },
+  0: { rest:true },
+};
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+async function getHistory(exerciseId){
+  try{
+    const res = await window.storage.get('history:' + exerciseId, false);
+    return res ? JSON.parse(res.value) : [];
+  }catch(e){
+    return [];
+  }
+}
+
+async function saveEntry(exerciseId, entry){
+  const history = await getHistory(exerciseId);
+  const filtered = history.filter(h => h.date !== entry.date);
+  filtered.push(entry);
+  await window.storage.set('history:' + exerciseId, JSON.stringify(filtered), false);
+}
+
+function lastEntryText(ex, entry){
+  if(!entry) return 'Ingen tidigare data ännu';
+  if(ex.type === 'cardio'){
+    return 'Senast: ' + entry.minutes + ' min';
+  }
+  return 'Senast: ' + entry.weight + ' kg × ' + entry.reps;
+}
+
+function stepperHTML(id, label, value, min, step, suffix){
+  return `
+    <div class="stepper" data-field="${id}">
+      <label>${label}</label>
+      <div class="stepper-controls">
+        <button type="button" class="minus" aria-label="Minska ${label}">−</button>
+        <span class="val">${value}${suffix||''}</span>
+        <button type="button" class="plus" aria-label="Öka ${label}">+</button>
+      </div>
+    </div>
+  `;
+}
+
+async function renderExerciseCard(ex, today){
+  const history = await getHistory(ex.id);
+  const todayEntry = history.find(h => h.date === today);
+  const past = history.filter(h => h.date !== today).sort((a,b)=> a.date < b.date ? 1 : -1);
+  const lastEntry = past[0];
+
+  const startWeight = todayEntry ? todayEntry.weight : (lastEntry ? lastEntry.weight : 0);
+  const startReps = todayEntry ? todayEntry.reps : (lastEntry ? lastEntry.reps : 10);
+  const startMinutes = todayEntry ? todayEntry.minutes : (lastEntry ? lastEntry.minutes : 15);
+  const startNote = todayEntry ? todayEntry.note : '';
+
+  const card = document.createElement('div');
+  card.className = 'card' + (todayEntry ? ' done' : '');
+  card.dataset.exerciseId = ex.id;
+  card.dataset.type = ex.type;
+
+  let fieldsHTML = '';
+  if(ex.type === 'strength'){
+    fieldsHTML = `
+      <div class="field-row">
+        ${stepperHTML('weight', 'Vikt (kg)', startWeight, 0, 0.5)}
+        ${stepperHTML('reps', 'Repetitioner', startReps, 0, 1)}
+      </div>
+    `;
+  } else {
+    fieldsHTML = `
+      <div class="field-row">
+        ${stepperHTML('minutes', 'Minuter', startMinutes, 0, 1)}
+      </div>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="card-head">
+      <div class="card-emoji">${ex.emoji}</div>
+      <div>
+        <div class="card-title">${ex.name}</div>
+        <div class="last-time">${lastEntryText(ex, lastEntry)}</div>
+      </div>
+      <div class="check">✓</div>
+    </div>
+    ${fieldsHTML}
+    <textarea placeholder="Anteckning (t.ex. hur det kändes)">${startNote}</textarea>
+    <button type="button" class="save-btn">${todayEntry ? 'Uppdatera' : 'Spara'}</button>
+  `;
+
+  // stepper state
+  const state = { weight: startWeight, reps: startReps, minutes: startMinutes };
+
+  card.querySelectorAll('.stepper').forEach(stepperEl => {
+    const field = stepperEl.dataset.field;
+    const stepAmount = field === 'weight' ? 0.5 : 1;
+    const valEl = stepperEl.querySelector('.val');
+    const suffix = field === 'minutes' ? ' min' : '';
+    stepperEl.querySelector('.minus').addEventListener('click', () => {
+      state[field] = Math.max(0, Math.round((state[field] - stepAmount) * 10) / 10);
+      valEl.textContent = state[field] + suffix;
+    });
+    stepperEl.querySelector('.plus').addEventListener('click', () => {
+      state[field] = Math.round((state[field] + stepAmount) * 10) / 10;
+      valEl.textContent = state[field] + suffix;
+    });
+  });
+
+  card.querySelector('.save-btn').addEventListener('click', async () => {
+    const note = card.querySelector('textarea').value;
+    const entry = { date: today, note };
+    if(ex.type === 'strength'){
+      entry.weight = state.weight;
+      entry.reps = state.reps;
+    } else {
+      entry.minutes = state.minutes;
+    }
+    await saveEntry(ex.id, entry);
+    card.classList.add('done');
+    card.querySelector('.save-btn').textContent = 'Uppdatera';
+  });
+
+  return card;
+}
+
+async function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  const now = new Date();
+  const weekday = now.getDay();
+  const today = todayStr();
+  const dayInfo = SCHEDULE[weekday];
+
+  const top = document.createElement('div');
+  top.className = 'top';
+  top.innerHTML = `
+    <div class="day-badge">${WEEKDAY_LETTERS[weekday]}</div>
+    <div>
+      <h1>${WEEKDAY_NAMES[weekday]}</h1>
+      <p>${now.toLocaleDateString('sv-SE', { day:'numeric', month:'long' })}</p>
+    </div>
+  `;
+  app.appendChild(top);
+
+  if(dayInfo.rest){
+    const rest = document.createElement('div');
+    rest.className = 'rest-card';
+    rest.innerHTML = `
+      <span class="emoji">🌿</span>
+      <h2>Vilodag</h2>
+      <p>Idag är det ingen inplanerad träning. Ta det lugnt!</p>
+    `;
+    app.appendChild(rest);
+  } else {
+    const heading = document.createElement('p');
+    heading.style.cssText = 'color:var(--ink-soft);font-weight:600;margin:0 0 14px;';
+    heading.textContent = dayInfo.title;
+    app.appendChild(heading);
+
+    for(const ex of dayInfo.exercises){
+      const card = await renderExerciseCard(ex, today);
+      app.appendChild(card);
+    }
+  }
+
+  // week overview toggle
+  const toggleWrap = document.createElement('div');
+  toggleWrap.className = 'week-toggle';
+  toggleWrap.innerHTML = `<button type="button">Se hela veckans schema</button>`;
+  app.appendChild(toggleWrap);
+
+  const weekList = document.createElement('div');
+  weekList.className = 'week-list';
+  const order = [1,2,3,4,5,6,0];
+  weekList.innerHTML = order.map(d => {
+    const info = SCHEDULE[d];
+    const label = info.rest ? 'Vila' : info.title;
+    return `<div><span class="wd">${WEEKDAY_NAMES[d]}</span><span>${label}</span></div>`;
+  }).join('');
+  app.appendChild(weekList);
+
+  toggleWrap.querySelector('button').addEventListener('click', () => {
+    const open = weekList.classList.toggle('open');
+    toggleWrap.querySelector('button').textContent = open ? 'Dölj veckoschema' : 'Se hela veckans schema';
+  });
+}
+
+render();
+</script>
+</body>
+</html>
